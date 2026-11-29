@@ -12,6 +12,7 @@ import runs from './actions/runs.js';
 import explain from './actions/explain.js';
 import backfill from './actions/backfill.js';
 import replay from './actions/replay.js';
+import access from './actions/access.js';
 
 export default {
     name: 'hooks',
@@ -19,6 +20,6 @@ export default {
     aliases: ['hook'],
     defaultAction: 'list',
     needsConnection: true,
-    actions: [list, get, set, del, clone, pull, push, edit, runs, explain, backfill, replay],
+    actions: [list, get, set, del, clone, pull, push, edit, runs, explain, backfill, replay, access],
     submodules: [],
 };

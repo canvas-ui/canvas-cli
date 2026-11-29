@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@augmentd-labs/canvas-api-client':
-        specifier: ^0.4.3
-        version: 0.4.3
+        specifier: ^0.4.4
+        version: 0.4.4
       '@augmentd-labs/canvas-cli-host':
         specifier: workspace:*
         version: link:packages/cli-host
@@ -97,16 +97,16 @@ packages:
     resolution: {integrity: sha512-k82a+3kxzfa5xRZEKLV+hpN/Bzr6h/wjOacyr1S2ndMYCRn+rAG52k4IUIHpIrik9eTVNA2SuNWCAgW/C95fUQ==}
     engines: {node: '>=20'}
 
-  '@augmentd-labs/canvas-api-client@0.4.3':
-    resolution: {integrity: sha512-p+sdRx+MmzDFEXtW8dMJkQxmYWbBCAYWVrk92T8m/iAk0SSzeiRKIUS6/rzdhwhSYzMnRSwZri6f8miN1b3cNg==}
+  '@augmentd-labs/canvas-api-client@0.4.4':
+    resolution: {integrity: sha512-DZ/P8mH3/C6pJQKu7tmDFreuAdqdOcdC5heTTSESotddt0D34jTNX122YizzAN+o2vV2WletUkmHg8RRIZx5cw==}
     engines: {node: '>=20'}
 
   '@augmentd-labs/canvas-protocol@0.4.0':
     resolution: {integrity: sha512-cmPU1k8qcSR9H0klQIbq1hmI22rhbC+1n7XXUkn2ctwjAmk7qDuc9ao3P/nH3XlaUoMJkiTsHgHfMwU+aMad/Q==}
     engines: {node: '>=20'}
 
-  '@augmentd-labs/canvas-protocol@0.5.1':
-    resolution: {integrity: sha512-/ziK5v1n8k/Eb9qYRXQra4PN0qqXdMWAmX4RkZrHOcIKkt+ECu8jWg14XJUlNg2QIQxN6GQvuROllN9/mrVpuw==}
+  '@augmentd-labs/canvas-protocol@0.5.2':
+    resolution: {integrity: sha512-BqEkCWqX54FinvEdj2UfLAAFHxvKJhk4ejIR16z/FFlHsr/wisJ+73X72WAI7w1sTKUaSgaNqD/mjjl4XPL6Zg==}
     engines: {node: '>=20'}
 
   '@augmentd-labs/canvas-schemas@0.2.1':
@@ -955,9 +955,9 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@augmentd-labs/canvas-api-client@0.4.3':
+  '@augmentd-labs/canvas-api-client@0.4.4':
     dependencies:
-      '@augmentd-labs/canvas-protocol': 0.5.1
+      '@augmentd-labs/canvas-protocol': 0.5.2
       engine.io-client: 6.6.8
       socket.io-client: 4.8.4
       undici: 6.29.1
@@ -968,7 +968,7 @@ snapshots:
 
   '@augmentd-labs/canvas-protocol@0.4.0': {}
 
-  '@augmentd-labs/canvas-protocol@0.5.1': {}
+  '@augmentd-labs/canvas-protocol@0.5.2': {}
 
   '@augmentd-labs/canvas-schemas@0.2.1': {}
 

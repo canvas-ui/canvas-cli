@@ -9,6 +9,7 @@ import show from './actions/show.js';
 import start from './actions/start.js';
 import status from './actions/status.js';
 import stop from './actions/stop.js';
+import transactions from './actions/transactions.js';
 import update from './actions/update.js';
 
 import hooks from './hooks/index.js';
@@ -30,6 +31,6 @@ export default {
     defaultResourceAction: 'show',
     needsConnection: true,
     resourceArg: { name: 'workspace', resolve, optional: true },
-    actions: [create, current, del, list, mount, show, start, status, stop, update],
+    actions: [create, current, del, list, mount, show, start, status, stop, transactions, update],
     submodules: [agent, hooks, backends, share, tree, ...documentNouns('workspace')],
 };
