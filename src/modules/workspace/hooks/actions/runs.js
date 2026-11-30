@@ -9,6 +9,7 @@ export default {
         failed: 'boolean', // only failed runs
         handler: 'string', // filter by hook file / rule id (substring)
         event: 'string', // filter by event name
+        'event-id': 'string', // runs started by one event (causedBy of a transaction)
         limit: 'string', // max records (default 50)
     },
     async run(ctx) {
@@ -17,6 +18,7 @@ export default {
         if (ctx.flags.failed) { params.failed = true; }
         if (ctx.flags.handler) { params.handler = ctx.flags.handler; }
         if (ctx.flags.event) { params.event = ctx.flags.event; }
+        if (ctx.flags['event-id']) { params.eventId = ctx.flags['event-id']; }
         if (ctx.flags.limit) { params.limit = Number(ctx.flags.limit) || 50; }
 
         const rows = await handle.api.workspaces.hooks.runs(handle.id, params);
