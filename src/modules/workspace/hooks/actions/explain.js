@@ -9,13 +9,13 @@ export default {
     positional: [{ name: 'documentId', required: true }],
     flags: {
         event: 'string', // event to simulate (default document.inserted)
-        paths: 'string', // comma-separated landing paths to simulate for path matchers
+        paths: 'string', // comma-separated landing paths to simulate, written as in a rule: /a is a directory-tree folder, ctx:/a a context path
     },
     async run(ctx) {
         const handle = resolveHandle(ctx);
         const docId = Number(ctx.args.documentId);
         if (!Number.isInteger(docId)) {
-            throw new UsageError('Usage: canvas ws <name> hooks explain <documentId> [--event <name>] [--paths /a,/b]');
+            throw new UsageError('Usage: canvas ws <name> hooks explain <documentId> [--event <name>] [--paths /a,ctx:/b]');
         }
 
         const body = { documentId: docId };
