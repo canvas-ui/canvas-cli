@@ -15,6 +15,7 @@ export default {
         op: 'string', // insert,update,move,link,unlink,delete or tree (comma-separated)
         schema: 'string', // email, note, tab, file, ...
         by: 'string', // rule, hook, system, user:jane@corp.tld, or a prefix: user: / agent:
+        handler: 'string', // what one rule or hook file wrote: its rule id or file path
         path: 'string', // ctx:/projects, dir:/Archive, backends:/imap, or a bare /path
         doc: 'string', // history of one document id
         q: 'string', // text anywhere in the entry
@@ -26,7 +27,7 @@ export default {
     async run(ctx) {
         const handle = resolveWorkspaceHandle(ctx);
         const params = {};
-        for (const key of ['op', 'schema', 'by', 'path', 'q', 'since', 'until', 'before']) {
+        for (const key of ['op', 'schema', 'by', 'handler', 'path', 'q', 'since', 'until', 'before']) {
             if (ctx.flags[key]) params[key] = ctx.flags[key];
         }
         if (ctx.flags.doc) params.documentId = Number(ctx.flags.doc);
@@ -45,7 +46,7 @@ export default {
             title: entry.title ?? '',
             from: entry.from ?? '',
             paths: paths(entry),
-            by: entry.by + (entry.via ? ` (${entry.via})` : ''),
+            by: entry.by + (entry.handler ? ` ${entry.handler}` : '') + (entry.via ? ` (${entry.via})` : ''),
         })), { columns: ['ts', 'op', 'id', 'schema', 'title', 'from', 'paths', 'by'] });
         if (nextBefore) ctx.io.info(`More: --before '${nextBefore}'`);
     },
