@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { resolveTls } from '@augmentd-labs/canvas-api-client/tls';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { input, password, select, isTTY } from '@augmentd-labs/canvas-cli-host/prompt';
@@ -6,7 +7,7 @@ import { noStart } from '../mirror/lib/config.js';
 import { runtimeInstallation } from '../runtime/install.js';
 import { runtimeConfigFile } from '../runtime/config.js';
 
-export const initFlags = { name: 'string', model: 'string', 'ollama-url': 'string', 'server-url': 'string', remote: 'string',
+const initFlags = { name: 'string', model: 'string', 'ollama-url': 'string', 'server-url': 'string', remote: 'string',
   'token-file': 'string', 'stt-url': 'string', 'tts-url': 'string', 'stt-model': 'string', 'tts-model': 'string', voice: 'string',
   host: 'string', port: 'string', 'runtime-package': 'string', foreground: 'boolean', 'no-start': 'boolean', 'local-only': 'boolean', yes: 'boolean' };
 // CLI-only flags: consumed here, never forwarded to the runtime executable.
@@ -27,6 +28,8 @@ export async function initialize(kind, { args, flags, client, session, io }) {
       { label: 'Background (PM2)', value: false }, { label: 'Foreground', value: true },
     ]);
   }
+  if (options.remote && options['server-url']) throw new Error('Use either --remote or --server-url, not both');
+  if (flags['local-only'] && (options.remote || options['server-url'])) throw new Error('--local-only cannot be combined with --remote or --server-url');
   const remote = options.remote ? client.getRemote(options.remote) : (!options['server-url'] && !flags['local-only'] ? client.getRemote(session.boundRemote()) : null);
   if (options.remote && !remote) throw new Error(`Unknown remote: ${options.remote}`);
   options['server-url'] ||= remote?.url;
@@ -41,7 +44,9 @@ export async function initialize(kind, { args, flags, client, session, io }) {
   for (const key of Object.keys(initFlags)) {
     if (typeof options[key] === 'string' && options[key] && !cliFlags.includes(key)) runtimeArgs.push(`--${key}`, options[key]);
   }
-  const env = { ...install.env, ...(token ? { CANVAS_PAIRING_TOKEN: token } : {}) };
+  const tls = options['server-url'] && resolveTls(remote?.tls);
+  const runtimeEnv = tls ? { ...install.env, CANVAS_TLS_CERT: tls.certFile, CANVAS_TLS_KEY: tls.keyFile } : install.env;
+  const env = token && options['server-url'] ? { ...runtimeEnv, CANVAS_PAIRING_TOKEN: token } : runtimeEnv;
   const run = (file, argv, runEnv) => new Promise((resolve, reject) => {
     const child = spawn(file, argv, { stdio: 'inherit', env: runEnv });
     child.once('error', reject); child.once('exit', code => code === 0 ? resolve() : reject(new Error(`Runtime exited ${code}`)));
@@ -51,7 +56,7 @@ export async function initialize(kind, { args, flags, client, session, io }) {
     const cfg = JSON.parse(fs.readFileSync(runtimeConfigFile(root, kind), 'utf8'));
     const launch = [script, root, '--foreground'];
     for (const key of ['host','port']) if (options[key]) launch.push(`--${key}`, options[key]);
-    await run(install.node, [install.pm2, 'start', install.node, '--name', `canvas-${cfg.instanceId}`, '--interpreter', 'none', '--', ...launch], install.env);
+    await run(install.node, [install.pm2, 'start', install.node, '--name', `canvas-${cfg.instanceId}`, '--interpreter', 'none', '--', ...launch], runtimeEnv);
     await run(install.node, [install.pm2, 'save'], install.env);
     io.success(`Local ${kind} started in ${root}. Use canvas runtime status ${root}`);
   } else if (noStart(flags)) io.success(`Local ${kind} initialized in ${root}`);

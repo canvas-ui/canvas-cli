@@ -90,3 +90,38 @@ test('runtime token --rotate rewrites a stopped runtime and asks a running one',
     await token.run({ args: { path: root }, flags: { rotate: true }, io });
     assert.equal(outputs.pop(), 'canvas-local-new');
 });
+
+test('init uses the selected client certificate for pairing and PM2, keeping the pairing token out of PM2', async t => {
+    const { initialize } = await import('../src/modules/init/index.js');
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'canvas-pair-cli-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const pkg = path.join(prefix, 'workspace/node_modules/@augmentd-labs/canvas-workspaced');
+    const pm2 = path.join(prefix, 'workspace/node_modules/pm2/bin/pm2');
+    fs.mkdirSync(pkg, { recursive: true });
+    fs.writeFileSync(path.join(prefix,'workspace/package.json'),JSON.stringify({ dependencies: { '@augmentd-labs/canvas-workspaced': 'git+https://github.com/canvas-ui/canvas-common.git#main' } }));
+    fs.mkdirSync(path.dirname(pm2), { recursive: true });
+    fs.mkdirSync(path.join(root, '.workspace'));
+    fs.writeFileSync(path.join(root, '.workspace/runtime.json'), JSON.stringify({instanceId:'test'}));
+    fs.writeFileSync(path.join(pkg,'package.json'), JSON.stringify({ bin: { 'canvas-workspace': 'launch.cjs' } }));
+    const record = `require('node:fs').appendFileSync(${JSON.stringify(path.join(root,'log'))},
+      JSON.stringify([process.env.CANVAS_TLS_CERT,process.env.CANVAS_TLS_KEY,process.env.CANVAS_PAIRING_TOKEN])+'\\n')`;
+    fs.writeFileSync(path.join(pkg,'launch.cjs'), record);
+    fs.writeFileSync(pm2, record);
+    const remote = { url: 'https://hub.example', auth: { token: 'test-token' }, tls: { certFile: '/cert.pem', keyFile: '/key.pem' } };
+    const options = { args: { path: root }, flags: { remote: 'test', yes: true }, client: { getRemote: () => remote }, io: { success() {} } };
+    await assert.rejects(initialize('workspace', { ...options, flags: { ...options.flags, 'server-url': 'https://other.example' } }), /either --remote or --server-url/);
+    const env = { ...process.env };
+    try {
+        process.env.CANVAS_RUNTIME_NO_DEV = '1';
+        process.env.CANVAS_RUNTIME_NODE = process.execPath;
+        delete process.env.CANVAS_TLS_CERT;
+        delete process.env.CANVAS_TLS_KEY;
+        await initialize('workspace', options);
+    } finally {
+        for (const key of ['CANVAS_RUNTIME_NO_DEV','CANVAS_RUNTIME_NODE','CANVAS_TLS_CERT','CANVAS_TLS_KEY']) {
+            if (env[key] == null) delete process.env[key]; else process.env[key] = env[key];
+        }
+    }
+    const calls = fs.readFileSync(path.join(root,'log'),'utf8').trim().split('\n').map(line => JSON.parse(line));
+    assert.deepEqual(calls, [['/cert.pem','/key.pem','test-token'], ['/cert.pem','/key.pem',null], [null,null,null]]);
+});

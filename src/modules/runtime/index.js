@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { createTlsTransport, resolveTls } from '@augmentd-labs/canvas-api-client/tls';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -34,10 +35,13 @@ export default { name: 'runtime', description: 'Manage local workspace and agent
           if (response.ok && (await response.json()).payload.instanceId === config.instanceId) process.kill(endpoint.pid, 'SIGHUP');
         } catch { /* stopped runtime */ }
         for (const remote of remotes) {
+          let transport;
           try {
-            const response = await fetch(`${remote.url}/rest/v2/edge/registrations/${config.instanceId}`, { method: 'DELETE', headers: { Authorization: `Bearer ${remote.token}` }, signal: AbortSignal.timeout(10000) });
+            transport = createTlsTransport(remote.url, resolveTls(remote.tls));
+            const response = await transport.fetch(`${remote.url}/rest/v2/edge/registrations/${config.instanceId}`, { method: 'DELETE', headers: { Authorization: `Bearer ${remote.token}` }, signal: AbortSignal.timeout(10000) });
             if (!response.ok && response.status !== 404) throw new Error(`HTTP ${response.status}`);
           } catch (error) { io.warn?.(`Detached locally; remove the offline registration on ${remote.url}: ${error.message}`); }
+          finally { await transport?.dispose(); }
         }
         io.success('Runtime detached; local data and API are preserved'); return;
       }

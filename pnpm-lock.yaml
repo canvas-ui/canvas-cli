@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@augmentd-labs/canvas-api-client':
-        specifier: ^0.4.6
-        version: 0.4.6
+        specifier: ^0.4.7
+        version: 0.4.7
       '@augmentd-labs/canvas-cli-host':
         specifier: workspace:*
         version: link:packages/cli-host
@@ -97,8 +97,8 @@ packages:
     resolution: {integrity: sha512-k82a+3kxzfa5xRZEKLV+hpN/Bzr6h/wjOacyr1S2ndMYCRn+rAG52k4IUIHpIrik9eTVNA2SuNWCAgW/C95fUQ==}
     engines: {node: '>=20'}
 
-  '@augmentd-labs/canvas-api-client@0.4.6':
-    resolution: {integrity: sha512-l19zu+htMoDQ2os/5b2pd8sOqWkpnXPVqusTf1CWJBh6ZMbxxUSAtJyES2sXYR9yagAItLauoodddJQBiYh5PQ==}
+  '@augmentd-labs/canvas-api-client@0.4.7':
+    resolution: {integrity: sha512-o23Dc8VKoEfJ7Z4NRUVanpU1DOHkH+wdZseDwbx3/3Mkh9nGWPAiXNbDm4bHFQgPGdJwvPBLMNfvIBEkADmCkg==}
     engines: {node: '>=20'}
 
   '@augmentd-labs/canvas-protocol@0.4.0':
@@ -955,7 +955,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@augmentd-labs/canvas-api-client@0.4.6':
+  '@augmentd-labs/canvas-api-client@0.4.7':
     dependencies:
       '@augmentd-labs/canvas-protocol': 0.6.3
       engine.io-client: 6.6.8
