@@ -7,3 +7,7 @@ packages:
 onlyBuiltDependencies:
   - bun
   - esbuild
+
+overrides:
+  "ws@8": ^8.23.0
+  "minimatch@>=7 <11.0.8": ^11.0.8
