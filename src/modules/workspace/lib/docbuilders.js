@@ -13,7 +13,7 @@ export function buildNoteDoc(content, title) {
 
 /**
  * Parse a single --path spec into an insert target.
- *   "/foo/bar"          → default context tree, path /foo/bar
+ *   "/foo/bar"          → default directory tree, path /foo/bar
  *   "mytree:/foo/bar"   → tree named mytree (type auto-detected server-side)
  *   "mytree:foo"        → tree mytree, path /foo (leading slash added)
  * @param {string} spec
@@ -21,8 +21,8 @@ export function buildNoteDoc(content, title) {
  */
 export function parsePathSpec(spec) {
     const s = String(spec).trim();
-    // Bare absolute path → default context tree, let server resolve type.
-    if (s.startsWith('/')) return { context: s, treeType: 'context' };
+    // Bare absolute path → default directory tree, let server resolve type.
+    if (s.startsWith('/')) return { context: s, treeType: 'directory' };
     const idx = s.indexOf(':');
     if (idx > 0) {
         const treeName = s.slice(0, idx).trim();
@@ -31,8 +31,8 @@ export function parsePathSpec(spec) {
         // treeType omitted on purpose — server detects from the tree name.
         return { treeNameOrTreeId: treeName, context: path };
     }
-    // Relative path, no tree prefix → context tree.
-    return { context: '/' + s, treeType: 'context' };
+    // Relative path, no tree prefix → directory tree.
+    return { context: '/' + s, treeType: 'directory' };
 }
 
 export function parseTargets(flags) {
@@ -43,7 +43,7 @@ export function parseTargets(flags) {
     const pathSpecs = rawPath ? (Array.isArray(rawPath) ? rawPath : [rawPath]) : [];
     for (const spec of pathSpecs) targets.push(parsePathSpec(spec));
 
-    // Legacy aliases, kept for back-compat: -c/--context, -d/--directory.
+    // Explicit tree types: -c/--context, -d/--directory.
     const rawCtx = flags.context;
     const contextPaths = rawCtx
         ? (Array.isArray(rawCtx) ? rawCtx : [rawCtx])
@@ -51,7 +51,7 @@ export function parseTargets(flags) {
     for (const cp of contextPaths) targets.push({ context: cp, treeType: 'context' });
     if (flags.directory) targets.push({ context: flags.directory, treeType: 'directory' });
 
-    if (targets.length === 0) targets.push({ context: '/', treeType: 'context' });
+    if (targets.length === 0) targets.push({ context: '/', treeType: 'directory' });
     return targets;
 }
 

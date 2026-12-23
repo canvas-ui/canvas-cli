@@ -144,7 +144,7 @@ export async function ingestPath(ctx, { mode, adapter, useTargets = true }) {
     if (batch.length > 0) { await flush(batch); done += batch.length; }
 
     const targetDesc = useTargets
-        ? ` [${targets.map(t => `${t.treeNameOrTreeId || t.treeType || 'context'}:${t.context}`).join(', ')}]`
+        ? ` [${targets.map(t => `${t.treeNameOrTreeId || t.treeType || 'directory'}:${t.context}`).join(', ')}]`
         : '';
     io.success(
         `${mode === 'upload' ? 'Uploaded' : 'Indexed'} ${done} file(s) into ${adapter.label}${targetDesc}` +
